@@ -123,3 +123,62 @@ public:
     } 
 };
 */
+
+// Solution 3
+
+class Solution {
+private:
+    const pair<long long, long long> NULL_HASH = {3, 7};
+
+    const long long MOD1 = 1000000007LL;
+    const long long MOD2 = 1000000009LL;
+
+    const long long BASE1 = 1000003LL;
+    const long long BASE2 = 1000033LL;
+
+    pair<long long, long long> target_hash;
+
+    bool found = false;
+
+    pair<long long, long long> generateSubtreeHash(TreeNode* node, bool check_match) {
+        if (!node) {
+            return NULL_HASH;
+        } else if(found) {
+            return {0, 0};
+        }
+
+        pair<long long, long long> left_subtree_hash = generateSubtreeHash(node->left, check_match);
+        pair<long long, long long> right_subtree_hash = generateSubtreeHash(node->right, check_match);
+
+        long long val1 = ((long long)node->val % MOD1 + MOD1) % MOD1;
+        long long val2 = ((long long)node->val % MOD2 + MOD2) % MOD2;
+
+        long long h1 = (left_subtree_hash.first * BASE1 + right_subtree_hash.first) % MOD1;
+        h1 = (h1 * BASE1 + val1) % MOD1;
+
+        long long h2 = (left_subtree_hash.second * BASE2 + right_subtree_hash.second) % MOD2;
+        h2 = (h2 * BASE2 + val2) % MOD2;
+
+        pair<long long, long long> curr_hash = {h1, h2};
+
+        if (check_match && curr_hash == target_hash) {
+            found = true;
+            return {0, 0};
+        }
+
+        return curr_hash;
+    }
+
+public:
+    bool isSubtree(TreeNode* root, TreeNode* subRoot) {
+        if (!subRoot) return true;
+        if (!root) return false;
+
+        found = false;
+        target_hash = generateSubtreeHash(subRoot, false);
+
+        generateSubtreeHash(root, true);
+
+        return found;
+    }
+};
